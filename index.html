@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>朋友圈 · 你的角色说明书 | 人格雷达图 + 数据导出</title>
+    <!-- Chart.js CDN 用于雷达图 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f7f3ec 0%, #e8e0d5 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            padding: 2rem 1rem;
+            color: #2c241a;
+        }
+
+        .test-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 245, 0.92);
+            border-radius: 48px;
+            box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            padding: 2rem 1.8rem;
+            transition: all 0.2s ease;
+        }
+
+        @media (max-width: 600px) {
+            .test-container {
+                padding: 1.5rem 1.2rem;
+                border-radius: 32px;
+            }
+        }
+
+        .hero {
+            text-align: left;
+            margin-bottom: 2rem;
+            border-bottom: 2px dashed #d9cbaf;
+            padding-bottom: 1.2rem;
+        }
+
+        .hero h1 {
+            font-size: 1.9rem;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #aa7e5a, #5e3e28);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .hero .subhead {
+            text-align: center;
+            font-size: 0.95rem;
+            color: #9b7c64;
+            font-style: italic;
+            margin-bottom: 1.2rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hero .intro-text {
+            font-size: 0.92rem;
+            line-height: 1.55;
+            color: #4f3a2a;
+            background: #fef7e8;
+            padding: 1rem 1.3rem;
+            border-radius: 32px;
+            border: 1px solid #efdfcb;
+        }
+
+        .hero .intro-text p {
+            margin-bottom: 0.65rem;
+        }
+
+        .hero .intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .question-card {
+            background: #fffef7;
+            border-radius: 28px;
+            padding: 1.3rem 1.5rem;
+            margin-bottom: 1.8rem;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.02), 0 2px 4px rgba(0, 0, 0, 0.03);
+            border: 1px solid #f3ebdd;
+        }
+
+        .question-card:hover {
+            box-shadow: 0 12px 22px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .q-title {
+            font-weight: 600;
+            font-size: 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .q-num {
+            background-color: #dccfae;
+            color: #3e2a1f;
+            border-radius: 40px;
+            padding: 0 12px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            line-height: 1.8;
+        }
+
+        .q-text {
+            color: #34281c;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-top: 0.5rem;
+        }
+
+        .opt-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 4px 0;
+        }
+
+        .opt-row label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 450;
+            cursor: pointer;
+            background: #faf7f0;
+            padding: 6px 14px;
+            border-radius: 60px;
+            transition: all 0.15s;
+            border: 1px solid #e9dfcf;
+        }
+
+        .opt-row label:hover {
+            background: #efe5d6;
+            border-color: #cbbd9c;
+        }
+
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #b87c4f;
+            width: 18px;
+            height: 18px;
+            margin: 0;
+        }
+
+        .scale-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .scale-opt {
+            flex: 1;
+            text-align: center;
+            background: #faf7f0;
+            border-radius: 48px;
+            padding: 6px 0;
+            border: 1px solid #e9dfcf;
+            transition: all 0.1s;
+            cursor: pointer;
+        }
+
+        .scale-opt.selected {
+            background: #e2cfb3;
+            border-color: #b87c4f;
+            color: #4a2e1c;
+            font-weight: 500;
+        }
+
+        .other-input {
+            margin-left: 8px;
+            padding: 6px 12px;
+            border-radius: 40px;
+            border: 1px solid #e2d4c0;
+            background: white;
+            font-size: 0.85rem;
+            width: auto;
+            min-width: 140px;
+        }
+
+        .btn-submit {
+            background: #4f3927;
+            color: #fff7e8;
+            border: none;
+            width: 100%;
+            padding: 1rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            border-radius: 60px;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 6px 0 #2e1f14;
+            letter-spacing: 1px;
+        }
+
+        .btn-submit:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #2e1f14;
+        }
+
+        .result-area {
+            margin-top: 2rem;
+            border-top: 2px dotted #decfa9;
+            padding-top: 1.5rem;
+            display: none;
+        }
+
+        .result-card {
+            background: linear-gradient(125deg, #fff6ea, #fffcf5);
+            border-radius: 40px;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 12px 22px rgba(0,0,0,0.08);
+            border: 1px solid #e7dac6;
+        }
+
+        .persona-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #c9814e, #955e38);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            margin: 0.2rem 0;
+        }
+
+        .persona-desc {
+            font-size: 1rem;
+            line-height: 1.45;
+            background: #efe2cf70;
+            padding: 1rem;
+            border-radius: 32px;
+            margin: 1rem 0;
+        }
+
+        .score-text {
+            font-size: 1rem;
+            background: #dccdaf;
+            display: inline-block;
+            padding: 6px 18px;
+            border-radius: 40px;
+            font-weight: 500;
+        }
+
+        .radar-container {
+            max-width: 280px;
+            margin: 1.2rem auto;
+            background: #fffcf2;
+            padding: 0.8rem;
+            border-radius: 32px;
+        }
+
+        canvas#personalityRadar {
+            width: 100%;
+            height: auto;
+            max-height: 240px;
+        }
+
+        .data-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 16px 0 8px;
+            flex-wrap: wrap;
+        }
+
+        .export-btn {
+            background: #d9c7aa;
+            border: none;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #3e2a1f;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .export-btn:hover {
+            background: #cbbd9c;
+        }
+
+        .retake {
+            background: none;
+            border: 2px solid #b87c4f;
+            color: #b87c4f;
+            padding: 0.6rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-top: 0.6rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .retake:hover {
+            background: #b87c4f20;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 2rem;
+            color: #ab947c;
+        }
+
+        .required-mark {
+            color: #c07a45;
+            font-size: 0.7rem;
+            margin-left: 5px;
+        }
+
+        .warning-tip {
+            background: #ffefdb;
+            border-radius: 30px;
+            padding: 8px 15px;
+            font-size: 0.8rem;
+            color: #b65f2a;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .test-end-note {
+            text-align: center;
+            font-style: italic;
+            margin-top: 1.2rem;
+            margin-bottom: 0.2rem;
+            font-size: 0.85rem;
+            color: #b28b65;
+            border-top: 1px dashed #e3d5bf;
+            padding-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+<div class="test-container" id="app">
+    <div class="hero">
+        <h1>《朋友圈：你的角色说明书》</h1>
+        <div class="subhead">——在朋友圈的舞台上，我们都是彼此的观众与演员</div>
+        <div class="intro-text">
+            <p>亲爱的台前与幕后的你：</p>
+            <p>在朋友圈这方小小的舞台，我们都在上演着即兴、或精心编排的片段。文字是台词，图片是布景，点赞与评论是无声的掌声与目光。</p>
+            <p>就像戈夫曼说的“拟剧论”，你在朋友圈的每一次发布、互动，都是在管理自我印象的表演。</p>
+            <p>这一次，我们想轻轻掀开幕布一角，看看那些“表演”背后的你——是怎样的习惯、念头与温度，构成了你的“线上人格”？</p>
+        </div>
+    </div>
+
+    <form id="quizForm">
+        <!-- Q1 & Q2 背景信息 -->
+        <div class="question-card">
+            <div class="q-title"><span class="q-num">🌟 背景</span><span class="q-text">你的角色档案</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="gender" value="男"> 男</label><label><input type="radio" name="gender" value="女"> 女</label><label><input type="radio" name="gender" value="超级大猩猩"> 🦍 超级大猩猩</label><label><input type="radio" name="gender" value="不愿透露"> 🤐 不愿透露</label></div>
+                <div class="opt-row"><label><input type="radio" name="age" value="18-20"> 18-20岁</label><label><input type="radio" name="age" value="21-24"> 21-24岁</label><label><input type="radio" name="age" value="25+"> 25岁以上</label></div>
+            </div>
+        </div>
+
+        <!-- Q3 -->
+        <div class="question-card" data-required="true" data-qname="q3">
+            <div class="q-title"><span class="q-num">Q3</span><span class="q-text">你发朋友圈的频率大概是？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q3" value="15"> 📸 日更选手，生活是持续的直播</label></div>
+                <div class="opt-row"><label><input type="radio" name="q3" value="8"> ✍️ 周更诗人，在沉淀中寻找灵感</label></div>
+                <div class="opt-row"><label><input type="radio" name="q3" value="2"> 🍂 月更隐士，只在重要时刻亮相舞台</label></div>
+                <div class="opt-row"><label><input type="radio" name="q3" value="0"> 👀 舞台？我只是个忠实的观众</label></div>
+            </div>
+        </div>
+
+        <!-- Q4 大早上/大中午/大下午/大半夜/不固定 -->
+        <div class="question-card">
+            <div class="q-title"><span class="q-num">Q4</span><span class="q-text">你登台的时间偏爱？(可多选)</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="checkbox" name="q4" value="1"> 🌅 大早上</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q4" value="1"> ☀️ 大中午</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q4" value="2"> 🌇 大下午</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q4" value="3"> 🌙 大半夜</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q4" value="1"> 🎲 不固定，随心跳出场</label></div>
+            </div>
+        </div>
+
+        <!-- Q5 多选 其他流派 -->
+        <div class="question-card">
+            <div class="q-title"><span class="q-num">Q5</span><span class="q-text">你发朋友圈的常见“剧目类型”是？(可多选)</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="checkbox" name="q5" value="2"> 📽️ 生活片段纪录片（吃饭/天空/路边猫）</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q5" value="4"> 🎭 内心独白文艺片（歌词/诗句/情绪随笔）</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q5" value="3"> 🎙️ 资讯观点脱口秀（转发/评论/冷知识）</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q5" value="5"> ✨ 高光时刻预告片（旅行/成就/打卡地）</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q5" value="4"> 🎲 互动实验互动剧（投票/提问/求助）</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q5_other" value="2" id="q5OtherCheck"> 🧩 其他流派</label><input type="text" id="q5OtherText" class="other-input" placeholder="填写小众流派" style="margin-left:8px;"></div>
+            </div>
+        </div>
+
+        <!-- Q6 -->
+        <div class="question-card" data-required="true" data-qname="q6">
+            <div class="q-title"><span class="q-num">Q6</span><span class="q-text">按下“发送”前，你通常会？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q6" value="0"> 🚀 行云流水，一气呵成</label></div>
+                <div class="opt-row"><label><input type="radio" name="q6" value="5"> 🔍 字斟句酌，反复预览</label></div>
+                <div class="opt-row"><label><input type="radio" name="q6" value="6"> 🎭 分组可见，为不同观众准备不同戏份</label></div>
+                <div class="opt-row"><label><input type="radio" name="q6" value="1"> 🖋️ 偶尔写了又删，让独白落幕在后台</label></div>
+            </div>
+        </div>
+
+        <!-- Q7 量尺 -->
+        <div class="question-card" data-required="true" data-qname="q7">
+            <div class="q-title"><span class="q-num">Q7</span><span class="q-text">发布后你会时常“回看舞台”吗（查看点赞评论）？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="scale-row" id="scaleQ7">
+                    <div class="scale-opt" data-val="1">1<br>从不关心</div>
+                    <div class="scale-opt" data-val="2">2</div>
+                    <div class="scale-opt" data-val="3">3</div>
+                    <div class="scale-opt" data-val="4">4</div>
+                    <div class="scale-opt" data-val="5">5<br>非常在意</div>
+                </div>
+                <input type="hidden" name="q7" id="q7Value">
+            </div>
+        </div>
+
+        <!-- Q8 -->
+        <div class="question-card" data-required="true" data-qname="q8">
+            <div class="q-title"><span class="q-num">Q8</span><span class="q-text">你会为“观众反馈”调整演出吗？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q8" value="5"> 🎭 会，期待互动，因此调整内容</label></div>
+                <div class="opt-row"><label><input type="radio" name="q8" value="2"> 😌 偶尔，看到回应会悄悄开心或失落</label></div>
+                <div class="opt-row"><label><input type="radio" name="q8" value="0"> 🌟 不太在意，舞台是自己的</label></div>
+                <div class="opt-row"><label><input type="radio" name="q8" value="0"> 📓 完全不为观众演出，发圈是日记</label></div>
+            </div>
+        </div>
+
+        <!-- Q9 浏览朋友圈时 -->
+        <div class="question-card" data-required="true" data-qname="q9">
+            <div class="q-title"><span class="q-num">Q9</span><span class="q-text">浏览朋友圈时，你更常充当哪种观众？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q9" value="3"> 👏 “默默鼓掌”型：点赞是主要掌声</label></div>
+                <div class="opt-row"><label><input type="radio" name="q9" value="5"> ✉️ “递上纸条”型：喜欢评论参与叙事</label></div>
+                <div class="opt-row"><label><input type="radio" name="q9" value="1"> 🎬 “沉浸欣赏”型：经常看但很少痕迹</label></div>
+                <div class="opt-row"><label><input type="radio" name="q9" value="2"> 👁️ “冷静观察”型：快速掠过，驻足特别场次</label></div>
+            </div>
+        </div>
+
+        <!-- Q10 多选 -->
+        <div class="question-card">
+            <div class="q-title"><span class="q-num">Q10</span><span class="q-text">哪种朋友的“演出”最让你停留？(可多选)</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="checkbox" name="q10" value="2"> 🌿 真诚的生活碎片，能嗅到温度</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q10" value="2"> 🎨 独特的审美表达，像小型影展</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q10" value="2"> ⚡ 犀利的观点输出，引发思考辩论</label></div>
+                <div class="opt-row"><label><input type="checkbox" name="q10" value="2"> 😂 有趣的日常脑洞，让人嘴角上扬</label></div>
+            </div>
+        </div>
+
+        <!-- Q11 -->
+        <div class="question-card" data-required="true" data-qname="q11">
+            <div class="q-title"><span class="q-num">Q11</span><span class="q-text">朋友圈里的你，和生活中的你相似度是？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q11" value="0"> 🪞 高度一致，舞台只是生活切片</label></div>
+                <div class="opt-row"><label><input type="radio" name="q11" value="2"> 🎭 部分重合，舞台更精致或某一面</label></div>
+                <div class="opt-row"><label><input type="radio" name="q11" value="5"> ✨ 不太一样，舞台是理想化滤镜后的我</label></div>
+                <div class="opt-row"><label><input type="radio" name="q11" value="8"> 🌌 完全不同，舞台是另一个人格小剧场</label></div>
+            </div>
+        </div>
+
+        <!-- Q12 单选 -->
+        <div class="question-card" data-required="true" data-qname="q12">
+            <div class="q-title"><span class="q-num">Q12</span><span class="q-text">如果朋友圈是一个“长期艺术项目”，你觉得你是在？</span><span class="required-mark">*</span></div>
+            <div class="options">
+                <div class="opt-row"><label><input type="radio" name="q12" value="2"> 🎥 创作一部“自我纪录片”</label></div>
+                <div class="opt-row"><label><input type="radio" name="q12" value="6"> 💼 经营一个“个人品牌月刊”</label></div>
+                <div class="opt-row"><label><input type="radio" name="q12" value="1"> 🏡 维护一个“友邻联络驿站”</label></div>
+                <div class="opt-row"><label><input type="radio" name="q12" value="0"> 📖 随意涂鸦的“公共日记本”</label></div>
+                <div class="opt-row"><label><input type="radio" name="q12_other_val" value="2" id="q12OtherRadio"> 🧩 其他艺术项目</label><input type="text" id="q12OtherText" class="other-input" placeholder="例如：情绪回收站"></div>
+            </div>
+        </div>
+
+        <div class="test-end-note">✨ 测试结束，我们舞台上见。 ✨</div>
+
+        <div class="warning-tip" id="warningMsg" style="display: none;">⚠️ 请完成所有带星号(*)的必选题目~</div>
+        <button type="button" class="btn-submit" id="submitBtn">🎭 揭晓我的朋友圈人格 🎭</button>
+    </form>
+
+    <div id="resultArea" class="result-area">
+        <div class="result-card">
+            <div style="font-size: 2.5rem;">🎭</div>
+            <div class="persona-name" id="personaName">——</div>
+            <div class="score-text" id="totalScoreSpan">总分: --</div>
+            <div class="radar-container">
+                <canvas id="personalityRadar" width="300" height="300" style="width:100%; height:auto; max-width:280px; margin:0 auto;"></canvas>
+            </div>
+            <div class="persona-desc" id="personaDesc"></div>
+            <div class="data-buttons">
+                <button class="export-btn" id="exportCsvBtn">📥 导出答卷数据 (CSV)</button>
+            </div>
+            <button class="retake" id="retakeBtn">✦ 重新登台 再测一次 ✦</button>
+            <p style="font-size:0.7rem; margin-top:12px; color:#9b7c64;">💡 点击「导出答卷数据」即可保存本次回答明细，方便收集分析。</p>
+        </div>
+    </div>
+    <footer>舞台聚光灯下，每个你都值得被看见 — 数据可视化人格报告</footer>
+</div>
+
+<script>
+    // 人格雷达图数据
+    const personaRadarMap = {
+        "金子":       { active: 1, refined: 2, interaction: 1, emotion: 2, observation: 4 },
+        "草履虫":     { active: 2, refined: 1, interaction: 1, emotion: 2, observation: 3 },
+        "蘑菇大王":   { active: 3, refined: 3, interaction: 2, emotion: 4, observation: 5 },
+        "监控摄像头": { active: 2, refined: 4, interaction: 2, emotion: 3, observation: 9 },
+        "祥林嫂子":   { active: 4, refined: 3, interaction: 4, emotion: 9, observation: 6 },
+        "黄金大马桶": { active: 8, refined: 2, interaction: 6, emotion: 7, observation: 3 },
+        "点赞菩萨":   { active: 5, refined: 3, interaction: 7, emotion: 5, observation: 6 },
+        "doggy":      { active: 7, refined: 4, interaction: 9, emotion: 6, observation: 7 },
+        "人格品牌CEO":{ active: 7, refined: 9, interaction: 6, emotion: 4, observation: 5 },
+        "朋友圈之神": { active: 9, refined: 9, interaction: 8, emotion: 8, observation: 7 }
+    };
+
+    const personaMap = [
+        { min: 0, max: 9, name: "金子", desc: "沉默是金。你几乎不在朋友圈留下痕迹，不发不评不赞，像一颗藏在石头里的金块。偶尔上线也是隐形模式，存在感为零，却自有一份不喧哗的贵重。" },
+        { min: 10, max: 18, name: "草履虫", desc: "单细胞生物级玩家。偶尔冒个泡，很快消失，对朋友圈的复杂生态毫无兴趣。你活着，但朋友圈的你几乎没进化。" },
+        { min: 19, max: 28, name: "蘑菇大王", desc: "安静的角落生物。一个月发一两条，内容多半是阴天、小情绪或一朵云。长在角落，偶尔冒泡，然后继续安静发霉。" },
+        { min: 29, max: 36, name: "监控摄像头", desc: "视奸全场的沉默观察者。你从不错过任何人的动态，但绝不点赞、绝不评论。所有人的生活都逃不过你的高清镜头。" },
+        { min: 37, max: 44, name: "祥林嫂子", desc: "内心独白专业户。朋友圈是你倾诉情绪的自留地，歌词、叹息、深夜小作文是常态。偶尔重复，但那是你的真实。" },
+        { min: 45, max: 52, name: "黄金大马桶", desc: "每天倒一堆无厘头东西。早餐长毛的橘子、路边的诡异雕塑、毫无意义的冷笑话……你让朋友圈充满荒诞的快乐。" },
+        { min: 53, max: 60, name: "点赞菩萨", desc: "见圈就赞，广结善缘。你是朋友圈的吉祥物，用大拇指普度众生。自己不常发，但每个角落都有你的祝福。" },
+        { min: 61, max: 68, name: "doggy", desc: "热情小狗型观众。抢沙发、写评论、抛梗接梗，永远活跃在互动前线。有你在的地方，评论区就是小剧场。" },
+        { min: 69, max: 78, name: "人格品牌CEO", desc: "精心运营个人形象。每条内容都经过排版、文案、分组可见的打磨，像管理品牌一样管理朋友圈，精致且克制。" },
+        { min: 79, max: 999, name: "朋友圈之神", desc: "你已超脱三界。每条都是行为艺术，文案、配图、时机完美得像策展。点赞即朝拜，评论即献花。凡人仰望你。" }
+    ];
+
+    let radarChart = null;
+
+    function renderRadar(personaName) {
+        const data = personaRadarMap[personaName];
+        if (!data) return;
+        const ctx = document.getElementById('personalityRadar').getContext('2d');
+        if (radarChart) radarChart.destroy();
+        radarChart = new Chart(ctx, {
+            type: 'radar',
+            data: {
+                labels: ['活跃度', '精致度', '互动欲', '情绪表达', '观察欲'],
+                datasets: [{
+                    label: personaName,
+                    data: [data.active, data.refined, data.interaction, data.emotion, data.observation],
+                    backgroundColor: 'rgba(201, 129, 78, 0.25)',
+                    borderColor: '#b87c4f',
+                    borderWidth: 2,
+                    pointBackgroundColor: '#c9814e',
+                    pointBorderColor: '#fff',
+                    pointRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                scales: { r: { beginAtZero: true, max: 10, ticks: { stepSize: 2, backdropColor: 'transparent' }, grid: { color: '#e3cfb5' }, angleLines: { color: '#e3cfb5' } } },
+                plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } }
+            }
+        });
+    }
+
+    // Q7点击交互
+    const scaleItems = document.querySelectorAll('#scaleQ7 .scale-opt');
+    const q7Hidden = document.getElementById('q7Value');
+    scaleItems.forEach(item => {
+        item.addEventListener('click', function() {
+            const val = parseInt(this.getAttribute('data-val'));
+            q7Hidden.value = val;
+            scaleItems.forEach(opt => opt.classList.remove('selected'));
+            this.classList.add('selected');
+        });
+    });
+
+    const q5OtherCheck = document.getElementById('q5OtherCheck');
+    const q12OtherRadio = document.getElementById('q12OtherRadio');
+    const q12Radios = document.querySelectorAll('input[name="q12"]');
+    function resetQ12Other() {
+        if(!q12OtherRadio.checked) return;
+        q12Radios.forEach(r => { if(r !== q12OtherRadio) r.checked = false; });
+    }
+    q12OtherRadio.addEventListener('change', resetQ12Other);
+    q12Radios.forEach(radio => {
+        radio.addEventListener('change', () => { if(radio.checked && radio !== q12OtherRadio) q12OtherRadio.checked = false; });
+    });
+
+    // 获取当前所有答案的文本描述（用于导出）
+    function getCurrentAnswersDetails() {
+        const gender = document.querySelector('input[name="gender"]:checked')?.value || '未填';
+        const age = document.querySelector('input[name="age"]:checked')?.value || '未填';
+        const q3 = document.querySelector('input[name="q3"]:checked')?.parentElement.innerText.trim() || '未选';
+        const q4 = Array.from(document.querySelectorAll('input[name="q4"]:checked')).map(cb => cb.parentElement.innerText.trim()).join(', ') || '无';
+        const q5 = Array.from(document.querySelectorAll('input[name="q5"]:checked')).map(cb => cb.parentElement.innerText.trim()).join(', ');
+        let q5OtherVal = q5OtherCheck.checked ? (document.getElementById('q5OtherText').value.trim() || '其他流派(未填写)') : '';
+        const q5Final = q5 + (q5OtherVal ? (q5 ? '; ' : '') + q5OtherVal : '') || '无';
+        const q6 = document.querySelector('input[name="q6"]:checked')?.parentElement.innerText.trim() || '未选';
+        const q7Val = q7Hidden.value ? q7Hidden.value + ' (1-5尺规)' : '未选';
+        const q8 = document.querySelector('input[name="q8"]:checked')?.parentElement.innerText.trim() || '未选';
+        const q9 = document.querySelector('input[name="q9"]:checked')?.parentElement.innerText.trim() || '未选';
+        const q10 = Array.from(document.querySelectorAll('input[name="q10"]:checked')).map(cb => cb.parentElement.innerText.trim()).join(', ') || '无';
+        const q11 = document.querySelector('input[name="q11"]:checked')?.parentElement.innerText.trim() || '未选';
+        let q12Val = '';
+        const q12Selected = document.querySelector('input[name="q12"]:checked');
+        if (q12Selected) q12Val = q12Selected.parentElement.innerText.trim();
+        else if (q12OtherRadio.checked) q12Val = '其他艺术项目: ' + (document.getElementById('q12OtherText').value.trim() || '未填');
+        else q12Val = '未选';
+        return { gender, age, q3, q4, q5: q5Final, q6, q7: q7Val, q8, q9, q10, q11, q12: q12Val };
+    }
+
+    function calculateScore() {
+        let total = 0;
+        const q3 = document.querySelector('input[name="q3"]:checked');
+        if (!q3) return { valid: false, msg: "请选择 Q3 发布频率" };
+        total += parseInt(q3.value);
+        const q4Checks = document.querySelectorAll('input[name="q4"]:checked');
+        q4Checks.forEach(cb => total += parseInt(cb.value));
+        const q5Checks = document.querySelectorAll('input[name="q5"]:checked');
+        q5Checks.forEach(cb => total += parseInt(cb.value));
+        if (q5OtherCheck && q5OtherCheck.checked) total += 2;
+        const q6 = document.querySelector('input[name="q6"]:checked');
+        if (!q6) return { valid: false, msg: "请选择 Q6 发送习惯" };
+        total += parseInt(q6.value);
+        const q7val = q7Hidden.value;
+        if (!q7val) return { valid: false, msg: "请选择 Q7 回看舞台在意程度" };
+        total += parseInt(q7val);
+        const q8 = document.querySelector('input[name="q8"]:checked');
+        if (!q8) return { valid: false, msg: "请选择 Q8 观众反馈影响" };
+        total += parseInt(q8.value);
+        const q9 = document.querySelector('input[name="q9"]:checked');
+        if (!q9) return { valid: false, msg: "请选择 Q9 观众类型" };
+        total += parseInt(q9.value);
+        const q10Checks = document.querySelectorAll('input[name="q10"]:checked');
+        q10Checks.forEach(cb => total += parseInt(cb.value));
+        const q11 = document.querySelector('input[name="q11"]:checked');
+        if (!q11) return { valid: false, msg: "请选择 Q11 线上线下相似度" };
+        total += parseInt(q11.value);
+        let q12Val = null;
+        const q12Selected = document.querySelector('input[name="q12"]:checked');
+        if (q12Selected) q12Val = q12Selected.value;
+        if (!q12Val && q12OtherRadio && q12OtherRadio.checked) q12Val = "2";
+        if (!q12Val) return { valid: false, msg: "请选择 Q12 长期艺术项目定位" };
+        total += parseInt(q12Val);
+        return { valid: true, total: total, msg: "" };
+    }
+
+    function getPersona(score) {
+        for (let p of personaMap) {
+            if (score >= p.min && score <= p.max) return p;
+        }
+        return personaMap[personaMap.length-1];
+    }
+
+    let currentScore = 0;
+    let currentPersona = null;
+    function showResult(score) {
+        currentScore = score;
+        const persona = getPersona(score);
+        currentPersona = persona;
+        document.getElementById('personaName').innerText = persona.name;
+        document.getElementById('personaDesc').innerText = persona.desc;
+        document.getElementById('totalScoreSpan').innerHTML = `🏆 总分: ${score} 分 · ${persona.name}`;
+        const resultDiv = document.getElementById('resultArea');
+        resultDiv.style.display = 'block';
+        setTimeout(() => renderRadar(persona.name), 100);
+        resultDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // 导出CSV函数
+    function exportToCSV() {
+        if (!currentPersona) {
+            alert("请先完成测试并揭晓人格结果再导出数据。");
+            return;
+        }
+        const details = getCurrentAnswersDetails();
+        const persona = currentPersona;
+        const timestamp = new Date().toISOString().slice(0,19).replace('T',' ');
+        const row = {
+            "时间戳": timestamp,
+            "性别": details.gender,
+            "年龄": details.age,
+            "Q3频率": details.q3,
+            "Q4时段": details.q4,
+            "Q5剧目类型": details.q5,
+            "Q6发送前": details.q6,
+            "Q7回看程度": details.q7,
+            "Q8反馈调整": details.q8,
+            "Q9观众角色": details.q9,
+            "Q10停留类型": details.q10,
+            "Q11线上线下相似度": details.q11,
+            "Q12艺术项目": details.q12,
+            "总分": currentScore,
+            "人格结果": persona.name,
+            "人格描述": persona.desc
+        };
+        const headers = Object.keys(row);
+        const csvContent = [headers.join(','), headers.map(h => JSON.stringify(row[h] || "")).join(',')].join('\n');
+        const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        const url = URL.createObjectURL(blob);
+        link.href = url;
+        link.setAttribute("download", `朋友圈人格_${timestamp}.csv`);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+    }
+
+    const submitBtn = document.getElementById('submitBtn');
+    submitBtn.addEventListener('click', () => {
+        const warnDiv = document.getElementById('warningMsg');
+        const res = calculateScore();
+        if (!res.valid) {
+            warnDiv.innerText = `⚠️ ${res.msg}，请完成后再揭晓~`;
+            warnDiv.style.display = 'block';
+            return;
+        }
+        warnDiv.style.display = 'none';
+        showResult(res.total);
+    });
+
+    const retakeBtn = document.getElementById('retakeBtn');
+    retakeBtn.addEventListener('click', () => {
+        document.querySelectorAll('input[type="radio"]').forEach(radio => radio.checked = false);
+        document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+        document.querySelectorAll('.other-input').forEach(inp => inp.value = '');
+        q7Hidden.value = '';
+        scaleItems.forEach(opt => opt.classList.remove('selected'));
+        document.getElementById('warningMsg').style.display = 'none';
+        document.getElementById('resultArea').style.display = 'none';
+        if(q12OtherRadio) q12OtherRadio.checked = false;
+        if(radarChart) { radarChart.destroy(); radarChart = null; }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    const exportBtn = document.getElementById('exportCsvBtn');
+    exportBtn.addEventListener('click', exportToCSV);
+</script>
+</body>
+</html>
